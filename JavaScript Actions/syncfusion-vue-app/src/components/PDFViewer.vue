@@ -11,6 +11,14 @@
         Add Format Dropdown Fields
       </button>
 
+      <button type="button" @click="addCalculateTextboxFields">
+        Add Calculate Textbox Fields
+      </button>
+
+      <button type="button" @click="addCalculateDropDownFields">
+        Add Calculate Dropdown Fields
+      </button>
+
     </div>
 
     <ejs-pdfviewer
@@ -334,6 +342,85 @@ const addFormatDropDownFields = () => {
     'DropDown',
     customMaskDropDown
   );
+};
+
+// Add textbox fields with calculation actions
+const addCalculateTextboxFields = () => {
+  const viewer = getViewer();
+
+  if (!viewer) return;
+
+  // Add Quantity field
+  viewer.formDesignerModule.addFormField('Textbox', {
+    name: 'Quantity',
+    bounds: { X: 146, Y: 700, Width: 200, Height: 24 },
+    tooltip: 'Quantity',
+    pageNumber: 1
+  });
+
+  // Add Price field
+  viewer.formDesignerModule.addFormField('Textbox', {
+    name: 'Price',
+    bounds: { X: 146, Y: 800, Width: 200, Height: 24 },
+    tooltip: 'Price',
+    pageNumber: 1
+  });
+
+  // Add Total field with SUM calculation
+  viewer.formDesignerModule.addFormField('Textbox', {
+    name: 'Total',
+    bounds: { X: 146, Y: 900, Width: 200, Height: 24 },
+    pageNumber: 1,
+    actions: {
+      calculate: {
+        script: 'AFSimple_Calculate("SUM", new Array("Quantity", "Price"))'
+      }
+    }
+  });
+};
+
+// Add dropdown fields with calculation actions
+const addCalculateDropDownFields = () => {
+  const viewer = getViewer();
+
+  if (!viewer) return;
+
+  // Add Qty field
+  viewer.formDesignerModule.addFormField('Textbox', {
+    name: 'Qty',
+    bounds: { X: 446, Y: 700, Width: 200, Height: 24 },
+    tooltip: 'Quantity',
+    value: '4',
+    pageNumber: 1
+  });
+
+  // Add Amount field
+  viewer.formDesignerModule.addFormField('Textbox', {
+    name: 'Amount',
+    bounds: { X: 446, Y: 800, Width: 200, Height: 24 },
+    tooltip: 'Amount',
+    value: '12.5',
+    pageNumber: 1
+  });
+
+  // Add Size dropdown with calculation script
+  viewer.formDesignerModule.addFormField('DropDown', {
+    name: 'Size',
+    bounds: { X: 446, Y: 900, Width: 200, Height: 24 },
+    pageNumber: 1,
+    options: [
+      { itemName: 'Small', itemValue: 'S' },
+      { itemName: 'Large', itemValue: 'L' }
+    ],
+    actions: {
+      calculate: {
+        script:
+          'var total = AFMakeNumber(this.getField("Amount").value) * ' +
+          'AFMakeNumber(this.getField("Qty").value);\n' +
+          'event.value = total > 100 ? "L" : "S";'
+      }
+    }
+  });
 };
 </script>
 
